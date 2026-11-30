@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Familiars</title>
+<meta name="theme-color" content="#ece3cf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#140f17" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Familiars">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ece3cf; --ink: #2a1f2b; --muted: #6d5f63;
+    --line: #2a1f2b; --thin: rgba(42, 31, 43, 0.28);
+    --cat: #1c1420; --eye: #e2b94f; --mark: rgba(42, 31, 43, 0.5);
+    --brass: #c9a24a; --bad: #b3283a; --bad-wash: rgba(179, 40, 58, 0.26);
+    --pad: #e2d7bf; --pad-edge: #cbbd9f;
+    --veil: rgba(26, 19, 30, 0.86); --veil-ink: #efe4cc;
+    --sheet: #f3ecdc;
+    --r0: #d2aba3; --r1: #c3bb88; --r2: #a7bfa9; --r3: #a9b4cc; --r4: #ccaac5;
+    --r5: #dcc394; --r6: #a9c7c9; --r7: #c7ad96; --r8: #bba9d0;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #140f17; --ink: #e8dcc4; --muted: #9a8c86;
+      --line: #0d090f; --thin: rgba(13, 9, 15, 0.45);
+      --pad: #211a26; --pad-edge: #342a3a; --mark: rgba(28, 20, 32, 0.6);
+      --sheet: #1d1622; --bad-wash: rgba(179, 40, 58, 0.38);
+      --r0: #a8857e; --r1: #9b9466; --r2: #839a86; --r3: #8590a8; --r4: #a387a0;
+      --r5: #b09a6f; --r6: #84a0a2; --r7: #a08873; --r8: #9584ab;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #140f17; --ink: #e8dcc4; --muted: #9a8c86;
+    --line: #0d090f; --thin: rgba(13, 9, 15, 0.45);
+    --pad: #211a26; --pad-edge: #342a3a; --mark: rgba(28, 20, 32, 0.6);
+    --sheet: #1d1622; --bad-wash: rgba(179, 40, 58, 0.38);
+    --r0: #a8857e; --r1: #9b9466; --r2: #839a86; --r3: #8590a8; --r4: #a387a0;
+    --r5: #b09a6f; --r6: #84a0a2; --r7: #a08873; --r8: #9584ab;
+    color-scheme: dark;
+  }
+
+  :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; }
+  body {
+    margin: 0; min-height: 100%; background: var(--bg); color: var(--ink);
+    font-family: "Cormorant Garamond", Garamond, "Times New Roman", serif;
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  }
+  main { max-width: 30rem; margin: 0 auto; padding: 0.8rem 1rem 1.2rem; display: flex; flex-direction: column; gap: 0.7rem; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; }
+  h1 { margin: 0; font-size: 2rem; font-weight: 500; font-style: italic; line-height: 1; }
+  .status { display: flex; align-items: baseline; gap: 0.8rem; }
+  #hearts { color: var(--bad); font-size: 1.1rem; letter-spacing: 0.08em; }
+  #timer { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.2ch; text-align: right; }
+  .link {
+    font: inherit; font-size: 1.05rem; font-style: italic; color: var(--ink); background: none; border: 0;
+    border-bottom: 1px solid var(--brass); padding: 0 0.05rem; cursor: pointer; touch-action: manipulation;
+  }
+
+  .seg { display: flex; gap: 0.35rem; }
+  .seg button, .tools button {
+    flex: 1; font: inherit; font-size: 1.05rem; color: var(--ink);
+    background: var(--pad); border: 1px solid var(--pad-edge); border-radius: 10px;
+    padding: 0.35rem 0.4rem; cursor: pointer; touch-action: manipulation; white-space: nowrap;
+  }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+  .modes { display: flex; gap: 0.6rem; align-items: center; }
+  .modes .seg { flex: 1; }
+  .modes .seg.mode { flex: 0 0 7rem; }
+  .modes .seg.mode button[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: #1c1420; }
+  #dailyInfo { flex: 1; text-align: right; font-size: 1.05rem; color: var(--muted); font-style: italic; white-space: nowrap; }
+  #dailyInfo b { color: var(--ink); font-style: normal; }
+
+  .board-wrap { position: relative; width: min(100%, calc(100dvh - 19.6rem)); min-width: 16rem; aspect-ratio: 1; margin: 0 auto; }
+  .board {
+    width: 100%; height: 100%; display: grid; gap: 1px; padding: 2px;
+    background: var(--thin); border: 2px solid var(--line); border-radius: 6px; overflow: hidden;
+    touch-action: none;
+  }
+  .cell { position: relative; display: grid; place-items: center; cursor: pointer; transition: filter 120ms; }
+  .cell.mark::after {
+    content: "×"; color: var(--mark); font-family: Georgia, serif; font-size: calc(var(--cs) * 0.5); line-height: 1;
+  }
+  .cell svg { width: 78%; height: 78%; display: block; position: relative; z-index: 1; }
+  .cell.cat svg { animation: settle 220ms ease-out; }
+  .cell.bad { animation: shake 360ms ease; box-shadow: inset 0 0 0 3px var(--bad) !important; }
+  .cell.glow { box-shadow: inset 0 0 0 3px var(--brass) !important; }
+  .cell.focus::before, .cell.out::before, .cell.lane::before { content: ""; position: absolute; inset: 3px; border-radius: 3px; pointer-events: none; }
+  .cell.lane::before { background: rgba(201, 162, 74, 0.16); }
+  .cell.focus::before { border: 2px solid var(--brass); background: rgba(201, 162, 74, 0.22); }
+  .cell.out::before { border: 2px dashed var(--bad); background: var(--bad-wash); }
+  @keyframes settle { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .solved .cell { filter: saturate(1.25); }
+
+  .msg { margin: 0; min-height: 2.8em; font-size: 1.05rem; line-height: 1.35; color: var(--muted); text-align: center; }
+  .msg.teach { color: var(--ink); }
+  .tools { display: flex; gap: 0.35rem; }
+  .toggle { display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 1.05rem; color: var(--muted); }
+  .toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--brass); }
+
+  .veil {
+    position: absolute; inset: 0; border-radius: 6px; background: var(--veil); color: var(--veil-ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem;
+    text-align: center; padding: 1.5rem; z-index: 3;
+  }
+  .veil[hidden] { display: none; }
+  .veil h2 { margin: 0; font-size: 2.2rem; font-weight: 500; font-style: italic; line-height: 1.1; }
+  .veil p { margin: 0; font-size: 1.15rem; line-height: 1.4; max-width: 26ch; opacity: 0.9; }
+  .veil .row { display: flex; gap: 0.6rem; margin-top: 0.4rem; flex-wrap: wrap; justify-content: center; }
+  .veil button, .sheet .close {
+    font: inherit; font-size: 1.15rem; font-weight: 700; border-radius: 999px; padding: 0.5rem 1.4rem; cursor: pointer;
+  }
+  .veil .primary, .sheet .close { color: #1c1420; background: var(--brass); border: 0; }
+  .veil .secondary { color: var(--veil-ink); background: transparent; border: 1px solid rgba(239, 228, 204, 0.45); }
+  button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+  .record { position: fixed; inset: 0; z-index: 10; background: rgba(20, 15, 23, 0.55); display: flex; align-items: flex-end; justify-content: center; }
+  .record[hidden] { display: none; }
+  .sheet {
+    width: min(100%, 30rem); max-height: 88dvh; overflow-y: auto; background: var(--sheet); color: var(--ink);
+    border-radius: 18px 18px 0 0; border-top: 3px solid var(--brass);
+    padding: 1.1rem 1.2rem calc(1.2rem + env(safe-area-inset-bottom, 0px));
+    display: flex; flex-direction: column; gap: 0.9rem;
+  }
+  .sheet h2 { margin: 0; font-size: 1.8rem; font-weight: 500; font-style: italic; }
+  .sheet h3 { margin: 0 0 0.3rem; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .streak { display: flex; gap: 1.6rem; }
+  .streak div { display: flex; flex-direction: column; }
+  .streak b { font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .streak span { color: var(--muted); font-size: 1rem; }
+  .sheet table { width: 100%; border-collapse: collapse; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+  .sheet th, .sheet td { padding: 0.28rem 0.3rem; text-align: right; border-bottom: 1px solid var(--pad-edge); }
+  .sheet th:first-child, .sheet td:first-child { text-align: left; }
+  .sheet th { font-weight: 700; color: var(--muted); }
+  .sheet .note { color: var(--muted); font-size: 1rem; margin: 0.3rem 0 0; }
+  .sheet .close { align-self: center; }
+  @media (prefers-reduced-motion: reduce) { .cell.cat svg, .cell.bad { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Familiars</h1>
+    <div class="status">
+      <button class="link" id="recordBtn">Record</button>
+      <span id="hearts" aria-label="3 lives">♥♥♥</span>
+      <span id="timer">0:00</span>
+    </div>
+  </header>
+
+  <div class="modes">
+    <div class="seg mode" role="group" aria-label="Mode">
+      <button data-mode="free">Free</button>
+      <button data-mode="daily">Daily</button>
+    </div>
+    <div class="seg diffs" id="diffs" role="group" aria-label="Difficulty">
+      <button data-d="easy">Easy</button>
+      <button data-d="medium">Medium</button>
+      <button data-d="hard">Hard</button>
+    </div>
+    <div id="dailyInfo" hidden></div>
+  </div>
+
+  <div class="seg sizes" role="group" aria-label="Board size">
+    <button data-n="6">6×6</button>
+    <button data-n="7">7×7</button>
+    <button data-n="8">8×8</button>
+    <button data-n="9">9×9</button>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board" id="board" role="grid" aria-label="Puzzle board"></div>
+    <div class="veil" id="veil" hidden>
+      <h2 id="veilTitle"></h2>
+      <p id="veilText"></p>
+      <div class="row">
+        <button class="secondary" id="veilAlt">Retry</button>
+        <button class="primary" id="veilNew">New puzzle</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="msg" id="msg" aria-live="polite"></p>
+
+  <div class="tools">
+    <button id="undoBtn">Undo</button>
+    <button id="hintBtn">Hint</button>
+    <button id="restartBtn">Restart</button>
+    <button id="newBtn">New</button>
+  </div>
+  <label class="toggle"><input type="checkbox" id="autoMark" checked> Mark blocked cells after each cat</label>
+</main>
+
+<div class="record" id="record" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="recTitle">
+    <h2 id="recTitle">The record</h2>
+    <section>
+      <h3>Daily streak</h3>
+      <div class="streak"><div><b id="recStreak">0</b><span>days running</span></div><div><b id="recBestStreak">0</b><span>longest</span></div></div>
+    </section>
+    <section>
+      <h3>Best times</h3>
+      <table id="recBest"></table>
+      <p class="note">Only boards solved without a hint count.</p>
+      <p class="note" id="recLegacy" hidden></p>
+    </section>
+    <section>
+      <h3>Daily history</h3>
+      <table id="recDaily"></table>
+      <p class="note" id="recDailyNone">No daily puzzles solved yet.</p>
+    </section>
+    <section>
+      <h3>Recent solves</h3>
+      <table id="recRecent"></table>
+      <p class="note" id="recRecentNone">Nothing solved yet.</p>
+    </section>
+    <button class="close" id="recClose">Close</button>
+  </div>
+</div>
+
+<script>
+// Familiars engine: seeded generator, logic solver, difficulty grading, hints.
+// Works in the browser (window.FamEngine) and in node (module.exports).
+(function (root) {
+  'use strict';
+  const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+  // ---------- seeded random ----------
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hashStr(s) {
+    let h = 1779033703 ^ s.length;
+    for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return (h ^= h >>> 16) >>> 0;
+  }
+  function makeRng(seed) {
+    const r = typeof seed === 'string' ? mulberry32(hashStr(seed)) : seed === undefined ? Math.random : mulberry32(seed);
+    return {
+      int: n => Math.floor(r() * n),
+      shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    };
+  }
+
+  // ---------- generator ----------
+  function randomCats(N, R) {
+    for (;;) {
+      const p = [], used = new Set(); let ok = true;
+      for (let r = 0; r < N; r++) {
+        const opts = [];
+        for (let c = 0; c < N; c++) if (!used.has(c) && (r === 0 || Math.abs(c - p[r - 1]) > 1)) opts.push(c);
+        if (!opts.length) { ok = false; break; }
+        const c = opts[R.int(opts.length)]; p.push(c); used.add(c);
+      }
+      if (ok) return p;
+    }
+  }
+  function growRegions(N, p, R) {
+    const reg = new Array(N * N).fill(-1);
+    const order = R.shuffle([...Array(N).keys()]);
+    p.forEach((c, r) => { reg[r * N + c] = order[r]; });
+    let left = N * N - N;
+    while (left > 0) {
+      const cands = [];
+      for (let i = 0; i < N * N; i++) if (reg[i] >= 0) {
+        const r = (i / N) | 0, c = i % N;
+        for (const [dr, dc] of DIRS4) {
+          const rr = r + dr, cc = c + dc;
+          if (rr >= 0 && rr < N && cc >= 0 && cc < N && reg[rr * N + cc] < 0) cands.push([rr * N + cc, reg[i]]);
+        }
+      }
+      const [cell, g] = cands[R.int(cands.length)];
+      reg[cell] = g; left--;
+    }
+    return reg;
+  }
+  function otherSolution(N, reg, sol) {
+    const usedReg = new Array(N).fill(false), p = []; let res = null;
+    (function rec(r, cols, prev) {
+      if (res) return;
+      if (r === N) { if (p.some((c, i) => c !== sol[i])) res = p.slice(); return; }
+      for (let c = 0; c < N; c++) {
+        if (cols & (1 << c)) continue;
+        if (prev >= 0 && Math.abs(c - prev) <= 1) continue;
+        const g = reg[r * N + c]; if (usedReg[g]) continue;
+        usedReg[g] = true; p.push(c); rec(r + 1, cols | (1 << c), c); p.pop(); usedReg[g] = false;
+      }
+    })(0, 0, -1);
+    return res;
+  }
+  function connected(N, reg, g) {
+    const cells = []; for (let i = 0; i < N * N; i++) if (reg[i] === g) cells.push(i);
+    if (!cells.length) return false;
+    const seen = new Set([cells[0]]), stack = [cells[0]];
+    while (stack.length) {
+      const i = stack.pop(), r = (i / N) | 0, c = i % N;
+      for (const [dr, dc] of DIRS4) {
+        const rr = r + dr, cc = c + dc, j = rr * N + cc;
+        if (rr >= 0 && rr < N && cc >= 0 && cc < N && reg[j] === g && !seen.has(j)) { seen.add(j); stack.push(j); }
+      }
+    }
+    return seen.size === cells.length;
+  }
+  // One board with a unique solution (any difficulty).
+  function generateUnique(N, R) {
+    for (;;) {
+      const sol = randomCats(N, R), reg = growRegions(N, sol, R);
+      const seeds = new Set(sol.map((c, r) => r * N + c));
+      for (let it = 0; it < 80; it++) {
+        const alt = otherSolution(N, reg, sol);
+        if (!alt) return { sol, reg };
+        let fixed = false;
+        const rows = R.shuffle([...Array(N).keys()].filter(r => alt[r] !== sol[r]));
+        for (const r of rows) {
+          const i = r * N + alt[r]; if (seeds.has(i)) continue;
+          const g = reg[i], c = alt[r], nb = [];
+          for (const [dr, dc] of DIRS4) {
+            const rr = r + dr, cc = c + dc;
+            if (rr >= 0 && rr < N && cc >= 0 && cc < N && reg[rr * N + cc] !== g) nb.push(reg[rr * N + cc]);
+          }
+          for (const h of R.shuffle(nb)) { reg[i] = h; if (connected(N, reg, g)) { fixed = true; break; } reg[i] = g; }
+          if (fixed) break;
+        }
+        if (!fixed) break;
+      }
+    }
+  }
+
+  // ---------- solver ----------
+  // Technique levels:
+  // 1 single: a row, column or color with one open cell left
+  // 2 confined: a color sitting in one row/column, or a row/column inside one color
+  // 3 squeeze: a cell that would wipe out every open cell of some row, column or color
+  // 4 locked pair: two colors that fit only in two rows/columns (or the reverse)
+  // 5 locked group: three or more of the same
+  // 6 what-if: a cat here leads, by the steps above, to a row, column or color with no room
+  const LEVELS = ['', 'single', 'confined', 'squeeze', 'pair', 'group', 'what-if'];
+
+  function Board(N, reg) {
+    const units = []; // {type:'row'|'col'|'reg', idx, cells}
+    for (let r = 0; r < N; r++) units.push({ type: 'row', idx: r, cells: [...Array(N).keys()].map(c => r * N + c) });
+    for (let c = 0; c < N; c++) units.push({ type: 'col', idx: c, cells: [...Array(N).keys()].map(r => r * N + c) });
+    for (let g = 0; g < N; g++) units.push({ type: 'reg', idx: g, cells: [...Array(N * N).keys()].filter(i => reg[i] === g) });
+    const sees = []; // cells ruled out by a cat at i
+    for (let i = 0; i < N * N; i++) {
+      const r = (i / N) | 0, c = i % N, out = [];
+      for (let j = 0; j < N * N; j++) {
+        if (j === i) continue;
+        const rr = (j / N) | 0, cc = j % N;
+        if (rr === r || cc === c || reg[j] === reg[i] || (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1)) out.push(j);
+      }
+      sees.push(out);
+    }
+    const unitsOf = [];
+    for (let i = 0; i < N * N; i++) unitsOf.push([(i / N) | 0, N + (i % N), 2 * N + reg[i]]);
+    return { N, reg, units, sees, unitsOf };
+  }
+
+  // state: { cand: Uint8Array (1 = still possible, no cat), cat: Uint8Array }
+  function stateFrom(B, cats, marks) {
+    const n = B.N * B.N, cand = new Uint8Array(n).fill(1), cat = new Uint8Array(n);
+    for (const i of cats) { cat[i] = 1; cand[i] = 0; for (const j of B.sees[i]) cand[j] = 0; }
+    if (marks) for (const i of marks) cand[i] = 0;
+    return { cand, cat };
+  }
+  function cloneState(s) { return { cand: s.cand.slice(), cat: s.cat.slice() }; }
+  function unitSolved(B, s, u) { for (const i of u.cells) if (s.cat[i]) return true; return false; }
+  function unitCands(s, u) { const o = []; for (const i of u.cells) if (s.cand[i]) o.push(i); return o; }
+  function place(B, s, i) { s.cat[i] = 1; s.cand[i] = 0; for (const j of B.sees[i]) s.cand[j] = 0; }
+  function catCount(s) { let k = 0; for (const v of s.cat) k += v; return k; }
+
+  function broken(B, s) {
+    for (const u of B.units) if (!unitSolved(B, s, u) && !unitCands(s, u).length) return u;
+    return null;
+  }
+
+  const lineOf = (B, type, i) => type === 'row' ? (i / B.N) | 0 : i % B.N;
+
+  // Returns the next deduction or null. maxLevel limits which techniques may be used.
+  // Step: {level, kind, place?: cell, out?: [cells], focus: [cells], unit?, ...details}
+  function findStep(B, s, maxLevel) {
+    const N = B.N;
+    const open = B.units.filter(u => !unitSolved(B, s, u)).map(u => ({ u, c: unitCands(s, u) }));
+    // 1 singles (rows/cols before colors is arbitrary; prefer colors for a nicer read)
+    for (const pass of ['reg', 'row', 'col']) for (const o of open) if (o.u.type === pass && o.c.length === 1)
+      return { level: 1, kind: 'single', place: o.c[0], unit: o.u, focus: o.c.slice() };
+    if (maxLevel < 2) return null;
+    // 2a confinement
+    for (const o of open) {
+      if (o.u.type === 'reg') {
+        for (const lt of ['row', 'col']) {
+          const lines = new Set(o.c.map(i => lineOf(B, lt, i)));
+          if (lines.size === 1) {
+            const L = [...lines][0], line = B.units[(lt === 'row' ? 0 : N) + L];
+            const out = unitCands(s, line).filter(i => B.reg[i] !== o.u.idx);
+            if (out.length) return { level: 2, kind: 'regInLine', unit: o.u, line, out, focus: o.c.slice() };
+          }
+        }
+      } else {
+        const regs = new Set(o.c.map(i => B.reg[i]));
+        if (regs.size === 1) {
+          const g = [...regs][0], ru = B.units[2 * N + g];
+          const out = unitCands(s, ru).filter(i => lineOf(B, o.u.type, i) !== o.u.idx);
+          if (out.length) return { level: 2, kind: 'lineInReg', unit: o.u, region: ru, out, focus: o.c.slice() };
+        }
+      }
+    }
+    // 2b a cell that would empty a unit
+    for (const o of open) {
+      if (o.c.length > 4) continue;
+      const out = [];
+      for (let x = 0; x < N * N; x++) {
+        if (!s.cand[x] || o.c.includes(x)) continue;
+        const seen = B.sees[x];
+        if (o.c.every(i => seen.includes(i))) out.push(x);
+      }
+      if (out.length) return { level: 3, kind: 'squeeze', unit: o.u, out, focus: o.c.slice() };
+    }
+    if (maxLevel < 4) return null;
+    // 4/5 locked groups (k >= 2)
+    const openRegs = open.filter(o => o.u.type === 'reg');
+    for (const lt of ['row', 'col']) {
+      const openLines = open.filter(o => o.u.type === lt);
+      // k colors confined to k lines
+      const step = lockedSearch(openRegs, o => new Set(o.c.map(i => lineOf(B, lt, i))), (subset, lines) => {
+        const inSub = new Set(subset.map(o => o.u.idx));
+        const out = [];
+        for (const L of lines) for (const i of unitCands(s, B.units[(lt === 'row' ? 0 : N) + L])) if (!inSub.has(B.reg[i])) out.push(i);
+        return out;
+      });
+      if (step && (step.subset.length === 2 || maxLevel >= 5)) return { level: step.subset.length === 2 ? 4 : 5, kind: 'regsInLines', lineType: lt, groups: step.subset.map(o => o.u), lines: step.keys, out: step.out, focus: step.subset.flatMap(o => o.c) };
+      // k lines confined to k colors
+      const step2 = lockedSearch(openLines, o => new Set(o.c.map(i => B.reg[i])), (subset, regs) => {
+        const inSub = new Set(subset.map(o => o.u.idx));
+        const out = [];
+        for (const g of regs) for (const i of unitCands(s, B.units[2 * N + g])) if (!inSub.has(lineOf(B, lt, i))) out.push(i);
+        return out;
+      });
+      if (step2 && (step2.subset.length === 2 || maxLevel >= 5)) return { level: step2.subset.length === 2 ? 4 : 5, kind: 'linesInRegs', lineType: lt, groups: step2.subset.map(o => o.u), regs: step2.keys, out: step2.out, focus: step2.subset.flatMap(o => o.c) };
+    }
+    if (maxLevel < 6) return null;
+    // 6 what-if
+    const cands = [];
+    for (let x = 0; x < N * N; x++) if (s.cand[x]) cands.push(x);
+    for (const x of cands) {
+      const t = cloneState(s); place(B, t, x);
+      const dead = propagate(B, t, 5);
+      if (dead) return { level: 6, kind: 'whatIf', out: [x], unit: dead, focus: dead.cells.slice() };
+    }
+    return null;
+  }
+
+  function lockedSearch(items, keysOf, outFn) {
+    const n = items.length, keySets = items.map(keysOf);
+    for (let k = 2; k < n; k++) {
+      const idx = [];
+      const res = (function rec(start) {
+        if (idx.length === k) {
+          const keys = new Set();
+          for (const j of idx) for (const v of keySets[j]) keys.add(v);
+          if (keys.size !== k) return null;
+          const subset = idx.map(j => items[j]);
+          const out = outFn(subset, [...keys]);
+          return out.length ? { subset, keys: [...keys].sort((a, b) => a - b), out } : null;
+        }
+        for (let j = start; j < n; j++) {
+          // prune: union already too big
+          idx.push(j);
+          let size = 0; { const ks = new Set(); for (const q of idx) for (const v of keySets[q]) ks.add(v); size = ks.size; }
+          const r = size <= k ? rec(j + 1) : null;
+          idx.pop();
+          if (r) return r;
+        }
+        return null;
+      })(0);
+      if (res) return res;
+    }
+    return null;
+  }
+
+  function apply(B, s, step) {
+    if (step.place !== undefined) place(B, s, step.place);
+    if (step.out) for (const i of step.out) s.cand[i] = 0;
+  }
+
+  // Runs steps up to maxLevel; returns the unit that ran dry, or null if it stalled/solved cleanly.
+  function propagate(B, s, maxLevel) {
+    for (;;) {
+      const d = broken(B, s); if (d) return d;
+      if (catCount(s) === B.N) return null;
+      const st = findStep(B, s, maxLevel);
+      if (!st) return null;
+      apply(B, s, st);
+    }
+  }
+
+  // Grade: highest level needed to solve from empty, or 0 if it can't be solved by logic.
+  function grade(N, reg) {
+    const B = Board(N, reg), s = stateFrom(B, []);
+    let max = 0, steps = 0, hard = 0;
+    for (;;) {
+      if (catCount(s) === N) return { level: max, steps, hard };
+      const st = findStep(B, s, 6);
+      if (!st) return { level: 0, steps, hard };
+      if (st.level > max) max = st.level;
+      if (st.level >= 4) hard++;
+      apply(B, s, st); steps++;
+    }
+  }
+
+  const DIFFS = { easy: [1, 2], medium: [3, 4], hard: [5, 6] };
+
+  function generate(N, diff, seed) {
+    const R = makeRng(seed);
+    const [lo, hi] = DIFFS[diff] || [1, 6];
+    let best = null;
+    for (let tries = 0; tries < 400; tries++) {
+      const p = generateUnique(N, R);
+      const g = grade(N, p.reg);
+      if (!g.level) continue;
+      if (g.level >= lo && g.level <= hi) return { sol: p.sol, reg: p.reg, level: g.level, tries: tries + 1 };
+      // remember the closest miss in case the target is rare
+      const dist = g.level < lo ? lo - g.level : g.level - hi;
+      if (!best || dist < best.dist) best = { sol: p.sol, reg: p.reg, level: g.level, dist, tries: tries + 1 };
+    }
+    return best;
+  }
+
+  const api = { makeRng, hashStr, generate, generateUnique, grade, Board, stateFrom, findStep, apply, place, broken, propagate, unitCands, LEVELS, DIFFS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FamEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(() => {
+  const E = window.FamEngine;
+  const DEFAULT_MSG = 'One cat per row, column and color. Cats never touch, not even at the corners. Tap to mark, double-tap to place a cat, drag to mark several.';
+  const COLOR_NAMES = ['rose', 'olive', 'sage', 'blue', 'mauve', 'sand', 'teal', 'clay', 'lavender'];
+  const DIFF_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+  const DAILY_DIFF = 'medium';
+  const CAT_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="var(--cat)" d="M6.5 2.5 L9 7 H15 L17.5 2.5 L18.4 9 C19 10.2 19 11.6 18.3 12.7 C19.6 14 20.2 16 20.2 18 C20.2 20.6 18.2 22 15 22 H9 C5.8 22 3.8 20.6 3.8 18 C3.8 16 4.4 14 5.7 12.7 C5 11.6 5 10.2 5.6 9 Z"/>
+    <path fill="none" stroke="var(--cat)" stroke-width="1.6" stroke-linecap="round" d="M19.6 20.4 C22.6 19.6 22.8 15.6 20.6 14.6"/>
+    <ellipse cx="9.8" cy="10.4" rx="1.05" ry="1.3" fill="var(--eye)"/>
+    <ellipse cx="14.2" cy="10.4" rx="1.05" ry="1.3" fill="var(--eye)"/>
+  </svg>`;
+
+  // ---------- storage ----------
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const dayShift = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); const t = new Date(y, m - 1, d + n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+  const prettyDay = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
+
+  // ---------- elements ----------
+  const $ = id => document.getElementById(id);
+  const boardEl = $('board'), msgEl = $('msg'), heartsEl = $('hearts'), timerEl = $('timer');
+  const veil = $('veil'), veilTitle = $('veilTitle'), veilText = $('veilText'), veilAlt = $('veilAlt'), veilNew = $('veilNew');
+  const autoMark = $('autoMark'), hintBtn = $('hintBtn'), newBtn = $('newBtn');
+
+  // ---------- state ----------
+  const view = store.get('familiars-view', null) || {};
+  let mode = view.mode === 'daily' ? 'daily' : 'free';
+  let N = view.N || (() => { try { return parseInt(localStorage.getItem('familiars-size'), 10); } catch (e) { return 7; } })() || 7;
+  if (![6, 7, 8, 9].includes(N)) N = 7;
+  let diff = DIFF_NAMES[view.diff] ? view.diff : 'medium';
+
+  let game = null;  // {mode, N, diff, date, sol, reg, level}
+  let B = null, st, cells = [], undo = [], hearts = 3, hints = 0, outcome = null;
+  let started = 0, elapsed = 0, running = false, done = false, msgTimer = 0;
+  let pending = null;   // hint shown, waiting for a second tap to apply
+  try { autoMark.checked = localStorage.getItem('familiars-auto') !== 'off'; } catch (e) {}
+
+  const rc = i => [(i / N) | 0, i % N];
+  const slotKey = g => g.mode === 'daily' ? `familiars-daily-${g.date}-${g.N}` : `familiars-free-${g.N}`;
+  const encode = a => a.join('');
+  const decode = s => s.split('').map(Number);
+
+  function save() {
+    if (!game) return;
+    store.set(slotKey(game), {
+      v: 1, mode: game.mode, N: game.N, diff: game.diff, date: game.date || null, level: game.level,
+      sol: game.sol, reg: encode(game.reg), st: encode(st), undo: undo.slice(-60).map(encode),
+      hearts, hints, elapsed: Math.round(time()), done, outcome
+    });
+    store.set('familiars-view', { mode, N, diff });
+  }
+
+  function load(saved) {
+    game = { mode: saved.mode, N: saved.N, diff: saved.diff, date: saved.date, level: saved.level, sol: saved.sol, reg: decode(saved.reg) };
+    N = game.N; B = E.Board(N, game.reg);
+    build();
+    st = decode(saved.st); undo = (saved.undo || []).map(decode);
+    hearts = saved.hearts; hints = saved.hints || 0; elapsed = saved.elapsed || 0;
+    running = false; done = !!saved.done; outcome = saved.outcome || null; pending = null;
+    veil.hidden = true; boardEl.classList.toggle('solved', outcome === 'won');
+    for (const el of cells) el.dataset.s = '-';
+    render(); tick(); clearHighlights();
+    if (done) showEnd(false); else say(st.some(v => v) ? 'Picked up where you left off.' : DEFAULT_MSG, st.some(v => v) ? 2500 : 0);
+  }
+
+  function deal(g) {
+    game = g; N = g.N; B = E.Board(N, g.reg);
+    build(); reset();
+  }
+
+  // Open whatever game belongs to the current mode/size: a saved one, or a fresh deal.
+  function open() {
+    syncButtons();
+    if (mode === 'daily') {
+      const date = today(), saved = store.get(`familiars-daily-${date}-${N}`, null);
+      if (saved && saved.reg) { load(saved); return; }
+      const p = E.generate(N, DAILY_DIFF, `familiars:${date}:${N}`);
+      deal({ mode: 'daily', N, diff: DAILY_DIFF, date, sol: p.sol, reg: p.reg, level: p.level });
+    } else {
+      const saved = store.get(`familiars-free-${N}`, null);
+      if (saved && saved.reg && !saved.done) { diff = saved.diff; syncButtons(); load(saved); return; }
+      newFree();
+    }
+  }
+  function newFree() {
+    const p = E.generate(N, diff);
+    deal({ mode: 'free', N, diff, sol: p.sol, reg: p.reg, level: p.level });
+  }
+
+  function syncButtons() {
+    document.querySelectorAll('.sizes button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === N)));
+    document.querySelectorAll('.mode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    document.querySelectorAll('#diffs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === diff)));
+    $('diffs').hidden = mode === 'daily';
+    $('dailyInfo').hidden = mode !== 'daily';
+    newBtn.hidden = mode === 'daily';
+    if (mode === 'daily') {
+      const s = streak();
+      $('dailyInfo').innerHTML = `${prettyDay(today())} · streak <b>${s.current}</b>`;
+    }
+  }
+
+  function reset() {
+    st = new Array(N * N).fill(0); undo = []; hearts = 3; hints = 0; outcome = null; pending = null;
+    elapsed = 0; running = false; done = false;
+    veil.hidden = true; boardEl.classList.remove('solved');
+    for (const el of cells) el.dataset.s = '-';
+    say(DEFAULT_MSG, 0); render(); tick(); save();
+  }
+
+  function build() {
+    boardEl.innerHTML = '';
+    boardEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+    boardEl.style.gridTemplateRows = `repeat(${N}, 1fr)`;
+    cells = [];
+    for (let i = 0; i < N * N; i++) {
+      const [r, c] = rc(i), g = game.reg[i];
+      const el = document.createElement('div');
+      el.className = 'cell'; el.dataset.i = i; el.setAttribute('role', 'gridcell');
+      el.style.background = `var(--r${g})`;
+      const edge = 'var(--line)', sh = [], w = '2px';
+      if (r > 0 && game.reg[i - N] !== g) sh.push(`inset 0 ${w} 0 ${edge}`);
+      if (r < N - 1 && game.reg[i + N] !== g) sh.push(`inset 0 -${w} 0 ${edge}`);
+      if (c > 0 && game.reg[i - 1] !== g) sh.push(`inset ${w} 0 0 ${edge}`);
+      if (c < N - 1 && game.reg[i + 1] !== g) sh.push(`inset -${w} 0 0 ${edge}`);
+      el.style.boxShadow = sh.join(',') || 'none';
+      boardEl.appendChild(el); cells.push(el);
+    }
+    sizeCells();
+  }
+  function sizeCells() { boardEl.style.setProperty('--cs', `${boardEl.clientWidth / N}px`); }
+  window.addEventListener('resize', sizeCells);
+
+  function render() {
+    for (let i = 0; i < N * N; i++) {
+      const el = cells[i], s = st[i];
+      const want = s === 1 ? 'mark' : s === 2 ? 'cat' : '';
+      if (el.dataset.s === want) continue;
+      el.dataset.s = want;
+      el.classList.toggle('mark', s === 1);
+      el.classList.toggle('cat', s === 2);
+      el.innerHTML = s === 2 ? CAT_SVG : '';
+      const [r, c] = rc(i);
+      el.setAttribute('aria-label', `Row ${r + 1}, column ${c + 1}${s === 2 ? ', cat' : s === 1 ? ', marked' : ''}`);
+    }
+    heartsEl.textContent = '♥'.repeat(hearts) + '♡'.repeat(3 - hearts);
+    heartsEl.setAttribute('aria-label', `${hearts} lives`);
+    hintBtn.textContent = hints ? `Hint · ${hints}` : 'Hint';
+  }
+  // Every change to the board goes through here: drop stale hint highlights, redraw, save.
+  function changed() { if (pending) { pending = null; clearHighlights(); msgEl.classList.remove('teach'); } render(); save(); }
+
+  function say(text, ms) {
+    clearTimeout(msgTimer); msgEl.textContent = text; msgEl.classList.remove('teach');
+    if (ms) msgTimer = setTimeout(() => { msgEl.textContent = DEFAULT_MSG; }, ms);
+  }
+  function teach(text) { clearTimeout(msgTimer); msgEl.textContent = text; msgEl.classList.add('teach'); }
+
+  // ---------- timer ----------
+  function startClock() { if (!running && !done) { running = true; started = performance.now(); } }
+  function stopClock() { if (running) { elapsed += performance.now() - started; running = false; } }
+  function time() { return elapsed + (running ? performance.now() - started : 0); }
+  function fmt(ms) { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+  function tick() { timerEl.textContent = fmt(time()); }
+  setInterval(tick, 250);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { stopClock(); save(); return; }
+    if (mode === 'daily' && game && game.date !== today()) { open(); return; }
+    if (mode === 'daily') syncButtons();
+  });
+  window.addEventListener('pagehide', () => { stopClock(); save(); });
+
+  // ---------- rules ----------
+  function snapshot() { undo.push(st.slice()); if (undo.length > 200) undo.shift(); }
+  const isSol = i => { const [r, c] = rc(i); return game.sol[r] === c; };
+
+  function putCat(i) {
+    st[i] = 2;
+    if (autoMark.checked) for (const j of B.sees[i]) if (st[j] === 0) st[j] = 1;
+  }
+
+  function placeCat(i) {
+    if (done || st[i] === 2) return;
+    startClock();
+    if (isSol(i)) {
+      snapshot(); putCat(i); changed(); checkWin();
+    } else {
+      hearts--;
+      snapshot(); st[i] = 1; changed();
+      const el = cells[i]; el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad');
+      setTimeout(() => el.classList.remove('bad'), 700);
+      if (hearts <= 0) lose(); else say(hearts === 1 ? 'Not there. One life left.' : 'Not there. That cell is marked for you.', 2500);
+    }
+  }
+
+  function checkWin() {
+    if (st.filter(v => v === 2).length !== N) return;
+    stopClock(); done = true; outcome = 'won'; boardEl.classList.add('solved');
+    const t = Math.round(time());
+    const rec = { at: today(), N, diff: game.diff, mode: game.mode, t, hints };
+    const hist = store.get('familiars-history', []); hist.unshift(rec); store.set('familiars-history', hist.slice(0, 40));
+    let note = '';
+    const key = `familiars-best-${N}-${game.diff}`, prev = store.get(key, null);
+    if (!hints && (!prev || t < prev)) { store.set(key, t); note = prev ? ' A new best.' : ''; }
+    else if (prev) note = ` Best ${fmt(prev)}.`;
+    if (game.mode === 'daily') {
+      const log = store.get('familiars-daily-log', {});
+      const day = log[game.date] || {};
+      if (!day[N]) { day[N] = { t, hints }; log[game.date] = day; store.set('familiars-daily-log', log); }
+      const s = streak();
+      if (s.current > store.get('familiars-best-streak', 0)) store.set('familiars-best-streak', s.current);
+      syncButtons();
+    }
+    save();
+    setTimeout(() => showEnd(true), 650);
+  }
+
+  function showEnd(fresh) {
+    if (outcome === 'won') {
+      const t = elapsed, hintNote = hints ? ` with ${hints} hint${hints > 1 ? 's' : ''}` : '';
+      veilTitle.textContent = 'Every cat has its corner';
+      let text = `Solved in ${fmt(t)}${hintNote}.`;
+      if (game.mode === 'daily') {
+        const s = streak().current;
+        text = `Today's ${N}×${N} solved in ${fmt(t)}${hintNote}. Streak: ${s} day${s === 1 ? '' : 's'}.`;
+      } else {
+        const prev = store.get(`familiars-best-${N}-${game.diff}`, null);
+        text += prev && prev < t ? ` Best ${fmt(prev)}.` : (!hints && fresh ? ' Your best yet.' : '');
+      }
+      veilText.textContent = text;
+      veilAlt.textContent = 'Record'; veilAlt.hidden = false;
+      veilNew.textContent = game.mode === 'daily' ? 'Free play' : 'New puzzle';
+    } else {
+      veilTitle.textContent = 'Out of lives';
+      veilText.textContent = game.mode === 'daily' ? 'Retry today’s board from the start. It still counts once you solve it.' : 'Retry this board from the start, or deal a new one.';
+      veilAlt.textContent = 'Retry'; veilAlt.hidden = false;
+      veilNew.textContent = game.mode === 'daily' ? 'Free play' : 'New puzzle';
+    }
+    veil.hidden = false;
+  }
+
+  function lose() {
+    stopClock(); done = true; outcome = 'lost'; save();
+    showEnd(true);
+  }
+
+  // ---------- hints ----------
+  const cellName = i => { const [r, c] = rc(i); return `row ${r + 1}, column ${c + 1}`; };
+  const color = g => COLOR_NAMES[g];
+  const list = a => a.length < 3 ? a.join(' and ') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+  function unitName(u, cap) {
+    const s = u.type === 'row' ? `row ${u.idx + 1}` : u.type === 'col' ? `column ${u.idx + 1}` : `the ${color(u.idx)} color`;
+    return cap ? s[0].toUpperCase() + s.slice(1) : s;
+  }
+  const lineWord = (t, n) => (t === 'row' ? 'row' : 'column') + (n > 1 ? 's' : '');
+
+  function explain(step) {
+    const red = step.out && step.out.length > 1 ? 'the red cells are' : 'the red cell is';
+    switch (step.kind) {
+      case 'blocked': return `Every cell sharing a row, column or color with a cat, or touching one, can be crossed out. They're shown in red.`;
+      case 'wrongMark': return `One of your marks in row ${step.row + 1} is covering the cell where that row's cat belongs. Tap Hint again to clear it.`;
+      case 'single': return `${unitName(step.unit, true)} has only one open cell left, so its cat goes there.`;
+      case 'regInLine': return `Every open ${color(step.unit.idx)} cell is in ${unitName(step.line)}, so the ${color(step.unit.idx)} cat lives in ${unitName(step.line)}. That means ${red} out.`;
+      case 'lineInReg': { const g = color(step.region.idx); return `Every open cell in ${unitName(step.unit)} is ${g}, so ${unitName(step.unit)}'s cat is the ${g} cat. No other ${g} cell can hold one, so ${red} out.`; }
+      case 'squeeze': return `A cat on ${step.out.length > 1 ? 'any red cell' : 'the red cell'} would cross out every open cell in ${unitName(step.unit)} (outlined), leaving it empty. So ${red} out.`;
+      case 'regsInLines': { const k = step.groups.length; return `The ${list(step.groups.map(u => color(u.idx)))} colors only fit in ${lineWord(step.lineType, k)} ${list(step.lines.map(l => l + 1))}, so those ${k} ${lineWord(step.lineType, k)} belong to them and ${red} out.`; }
+      case 'linesInRegs': { const k = step.groups.length; return `${lineWord(step.lineType, k)[0].toUpperCase() + lineWord(step.lineType, k).slice(1)} ${list(step.groups.map(u => u.idx + 1))} only have open cells in ${list(step.regs.map(color))}, so those ${k} colors live in them and ${red} out.`; }
+      case 'whatIf': return `Suppose a cat sat on the red cell. Following that through leaves ${unitName(step.unit)} (outlined) with nowhere to go. So the red cell is out.`;
+      case 'free': return 'Nothing simple is left here, so this one is a free cat.';
+    }
+    return '';
+  }
+
+  function clearHighlights() { for (const el of cells) el.classList.remove('focus', 'out', 'lane', 'glow'); }
+  function showHighlights(step) {
+    clearHighlights();
+    (step.lane || []).forEach(i => cells[i].classList.add('lane'));
+    (step.focus || []).forEach(i => cells[i].classList.add('focus'));
+    (step.out || []).forEach(i => cells[i].classList.add('out'));
+  }
+
+  function nextHint() {
+    // 1) a mark sitting on a cat's cell
+    for (let r = 0; r < N; r++) {
+      const i = r * N + game.sol[r];
+      if (st[i] === 1) return { kind: 'wrongMark', row: r, lane: [...Array(N).keys()].map(c => r * N + c), clear: i };
+    }
+    // 2) cells a cat already rules out that aren't crossed out yet
+    const blocked = new Set();
+    for (let i = 0; i < N * N; i++) if (st[i] === 2) for (const j of B.sees[i]) if (st[j] === 0) blocked.add(j);
+    if (blocked.size) return { kind: 'blocked', out: [...blocked] };
+    // 3) the next real deduction
+    const cats = [], marks = [];
+    st.forEach((v, i) => { if (v === 2) cats.push(i); else if (v === 1) marks.push(i); });
+    const s = E.stateFrom(B, cats, marks);
+    const step = E.findStep(B, s, 6);
+    if (step && (step.place === undefined || isSol(step.place)) && !(step.out || []).some(isSol)) {
+      if (step.kind === 'single') { step.lane = step.unit.cells.slice(); step.focus = []; }
+      else if (step.kind === 'squeeze' || step.kind === 'whatIf') { step.lane = []; }
+      else if (step.kind === 'regInLine') step.lane = step.line.cells.slice();
+      else if (step.kind === 'lineInReg') step.lane = step.region.cells.slice();
+      return step;
+    }
+    // 4) fall back to a free cat
+    const rows = [...Array(N).keys()].filter(r => st[r * N + game.sol[r]] !== 2);
+    if (!rows.length) return null;
+    const r = rows[Math.floor(Math.random() * rows.length)];
+    return { kind: 'free', place: r * N + game.sol[r], focus: [r * N + game.sol[r]] };
+  }
+
+  function hint() {
+    if (done) return;
+    startClock();
+    const sig = encode(st);
+    if (pending && pending.sig === sig) { applyHint(pending.step); return; }
+    const step = nextHint();
+    if (!step) return;
+    hints++;
+    if (step.kind === 'free') { pending = null; applyHint(step); save(); return; }
+    pending = { sig, step };
+    render(); save();
+    showHighlights(step);
+    teach(explain(step) + (step.kind === 'wrongMark' ? '' : ' Tap Hint again to apply it.'));
+  }
+
+  function applyHint(step) {
+    const msg = step.kind === 'free' ? explain(step) : 'Done. Tap Hint for the next step.';
+    snapshot();
+    if (step.kind === 'wrongMark') st[step.clear] = 0;
+    else {
+      if (step.out) for (const i of step.out) if (st[i] === 0) st[i] = 1;
+      if (step.place !== undefined) putCat(step.place);
+    }
+    pending = null; clearHighlights();
+    changed();
+    if (step.place !== undefined) { cells[step.place].classList.add('glow'); setTimeout(() => cells[step.place] && cells[step.place].classList.remove('glow'), 1400); }
+    say(msg, 3000);
+    checkWin();
+  }
+
+  // ---------- record ----------
+  function streak() {
+    const log = store.get('familiars-daily-log', {});
+    let d = today(), current = 0;
+    if (!log[d]) d = dayShift(d, -1);
+    while (log[d]) { current++; d = dayShift(d, -1); }
+    return { current, best: Math.max(current, store.get('familiars-best-streak', 0)) };
+  }
+  function openRecord() {
+    const s = streak();
+    $('recStreak').textContent = s.current; $('recBestStreak').textContent = s.best;
+    let html = '<tr><th>Size</th><th>Easy</th><th>Medium</th><th>Hard</th></tr>';
+    for (const n of [6, 7, 8, 9]) {
+      html += `<tr><td>${n}×${n}</td>` + ['easy', 'medium', 'hard'].map(d => { const v = store.get(`familiars-best-${n}-${d}`, null); return `<td>${v ? fmt(v) : '–'}</td>`; }).join('') + '</tr>';
+    }
+    $('recBest').innerHTML = html;
+    const legacy = [6, 7, 8, 9].map(n => { const v = parseInt(store.get(`familiars-best-${n}`, null), 10); return v ? `${n}×${n} ${fmt(v)}` : null; }).filter(Boolean);
+    $('recLegacy').hidden = !legacy.length;
+    $('recLegacy').textContent = legacy.length ? `Before difficulty levels: ${legacy.join(', ')}.` : '';
+    const log = store.get('familiars-daily-log', {}), days = Object.keys(log).sort().reverse().slice(0, 14);
+    $('recDaily').innerHTML = days.length ? '<tr><th>Day</th><th>6×6</th><th>7×7</th><th>8×8</th><th>9×9</th></tr>' + days.map(d =>
+      `<tr><td>${prettyDay(d)}</td>` + [6, 7, 8, 9].map(n => `<td>${log[d][n] ? fmt(log[d][n].t) + (log[d][n].hints ? '*' : '') : '–'}</td>`).join('') + '</tr>').join('') : '';
+    $('recDailyNone').hidden = !!days.length;
+    const hist = store.get('familiars-history', []).slice(0, 10);
+    $('recRecent').innerHTML = hist.length ? '<tr><th>Day</th><th>Board</th><th>Time</th></tr>' + hist.map(h =>
+      `<tr><td>${prettyDay(h.at)}</td><td>${h.N}×${h.N} ${h.mode === 'daily' ? 'daily' : DIFF_NAMES[h.diff].toLowerCase()}</td><td>${fmt(h.t)}${h.hints ? ` · ${h.hints} hint${h.hints > 1 ? 's' : ''}` : ''}</td></tr>`).join('') : '';
+    $('recRecentNone').hidden = !!hist.length;
+    $('record').hidden = false;
+  }
+
+  // ---------- input ----------
+  let downIdx = -1, downState = 0, dragging = false, dragAction = 'mark', lastTap = { i: -1, t: 0, prev: null };
+  const cellAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.closest('.cell') ? +el.closest('.cell').dataset.i : -1; };
+
+  boardEl.addEventListener('pointerdown', e => {
+    if (done) return;
+    const i = cellAt(e); if (i < 0) return;
+    e.preventDefault();
+    downIdx = i; downState = st[i]; dragging = false;
+  });
+  window.addEventListener('pointermove', e => {
+    if (downIdx < 0 || done) return;
+    const i = cellAt(e); if (i < 0) return;
+    if (!dragging && i !== downIdx) {
+      dragging = true; startClock(); snapshot();
+      dragAction = downState === 1 ? 'clear' : 'mark';
+      applyDrag(downIdx);
+    }
+    if (dragging) applyDrag(i);
+  });
+  function applyDrag(i) {
+    if (st[i] === 2) return;
+    const v = dragAction === 'mark' ? 1 : 0;
+    if (st[i] !== v) { st[i] = v; changed(); }
+  }
+  window.addEventListener('pointerup', () => {
+    if (downIdx < 0) return;
+    const i = downIdx; downIdx = -1;
+    if (dragging || done) return;
+    const now = performance.now();
+    if (lastTap.i === i && now - lastTap.t < 330 && lastTap.prev) {
+      st = lastTap.prev; undo.pop(); lastTap = { i: -1, t: 0, prev: null };
+      render(); placeCat(i);
+      return;
+    }
+    if (st[i] === 2) return;
+    startClock();
+    snapshot();
+    lastTap = { i, t: now, prev: st.slice() };
+    st[i] = st[i] === 1 ? 0 : 1;
+    changed();
+  });
+  window.addEventListener('pointercancel', () => { downIdx = -1; });
+
+  $('undoBtn').addEventListener('click', () => { if (done || !undo.length) return; st = undo.pop(); changed(); });
+  hintBtn.addEventListener('click', hint);
+  $('restartBtn').addEventListener('click', () => { if (game) reset(); });
+  newBtn.addEventListener('click', () => { if (mode === 'free') newFree(); });
+  veilNew.addEventListener('click', () => { if (mode === 'daily') { mode = 'free'; open(); } else newFree(); });
+  veilAlt.addEventListener('click', () => { if (outcome === 'won') openRecord(); else reset(); });
+  document.querySelectorAll('.sizes button').forEach(b => b.addEventListener('click', () => { save(); N = +b.dataset.n; open(); }));
+  document.querySelectorAll('.mode button').forEach(b => b.addEventListener('click', () => { if (b.dataset.mode === mode) return; save(); mode = b.dataset.mode; open(); }));
+  document.querySelectorAll('#diffs button').forEach(b => b.addEventListener('click', () => { diff = b.dataset.d; syncButtons(); newFree(); }));
+  $('recordBtn').addEventListener('click', openRecord);
+  $('recClose').addEventListener('click', () => { $('record').hidden = true; });
+  $('record').addEventListener('click', e => { if (e.target === $('record')) $('record').hidden = true; });
+  autoMark.addEventListener('change', () => { try { localStorage.setItem('familiars-auto', autoMark.checked ? 'on' : 'off'); } catch (e) {} });
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('undoBtn').click(); }
+    if (e.key === 'Escape') $('record').hidden = true;
+  });
+
+  // read-only peek used by the test suite
+  window.__fam = { get game() { return game; }, get st() { return st.slice(); }, get hints() { return hints; }, get hearts() { return hearts; }, get done() { return done; }, get pending() { return pending; } };
+  open();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+})();
+</script>
+</body>
+</html>
