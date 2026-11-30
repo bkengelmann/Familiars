@@ -1,5 +1,5 @@
 // Familiars offline cache. Bump VERSION when the app changes.
-const VERSION = 'familiars-2026-11-30b';
+const VERSION = 'familiars-2026-11-30c';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
