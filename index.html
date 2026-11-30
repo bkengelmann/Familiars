@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Familiars</title>
 <meta name="theme-color" content="#ece3cf" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#140f17" media="(prefers-color-scheme: dark)">
@@ -52,7 +52,7 @@
 
   :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
   *, *::before, *::after { box-sizing: inherit; }
-  html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     margin: 0; min-height: 100%; background: var(--bg); color: var(--ink);
     font-family: "Cormorant Garamond", Garamond, "Times New Roman", serif;
@@ -89,7 +89,7 @@
     background: var(--thin); border: 2px solid var(--line); border-radius: 6px; overflow: hidden;
     touch-action: none;
   }
-  .cell { position: relative; display: grid; place-items: center; cursor: pointer; transition: filter 120ms; }
+  .cell { position: relative; display: grid; place-items: center; cursor: pointer; transition: filter 120ms; touch-action: none; -webkit-touch-callout: none; }
   .cell.mark::after {
     content: "×"; color: var(--mark); font-family: Georgia, serif; font-size: calc(var(--cs) * 0.5); line-height: 1;
   }
@@ -970,6 +970,12 @@
     changed();
   });
   window.addEventListener('pointercancel', () => { downIdx = -1; });
+  // iPhone: stop double-tap zoom and the long-press callout on the board (pointer events still fire)
+  boardEl.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  boardEl.addEventListener('touchstart', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+  boardEl.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturestart', e => e.preventDefault());
 
   $('undoBtn').addEventListener('click', () => { if (done || !undo.length) return; st = undo.pop(); changed(); });
   hintBtn.addEventListener('click', hint);
