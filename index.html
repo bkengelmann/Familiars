@@ -148,10 +148,91 @@
   .sheet .note { color: var(--muted); font-size: 1rem; margin: 0.3rem 0 0; }
   .sheet .close { align-self: center; }
   @media (prefers-reduced-motion: reduce) { .cell.cat svg, .cell.bad { animation: none; } }
+  /* ---------- opener: the cat steps out of the shadow ---------- */
+  #opener {
+    position: fixed; inset: 0; z-index: 100; background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem;
+    touch-action: manipulation; cursor: pointer; opacity: 1;
+    --halo: rgba(201, 162, 74, 0.22); --mist: rgba(20, 14, 23, 0.94);
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #opener { --halo: rgba(201, 162, 74, 0.3); --mist: rgba(6, 4, 8, 0.96); } }
+  :root[data-theme="dark"] #opener { --halo: rgba(201, 162, 74, 0.3); --mist: rgba(6, 4, 8, 0.96); }
+  #opener.out { opacity: 0; transition: opacity 400ms ease; pointer-events: none; }
+  #opener.skip { opacity: 0; transition: opacity 220ms ease; }
+  #opener svg { width: min(62vmin, 17rem); height: auto; overflow: visible; display: block; }
+  #opener .halo { opacity: 0; animation: op-halo 900ms 250ms ease-out forwards; }
+  #opener .mist { transform-box: fill-box; transform-origin: 50% 50%; transform: translateY(-46px) scale(0.55); opacity: 0;
+    animation: op-bloom 420ms ease-out forwards, op-settle 650ms 560ms cubic-bezier(.5, 0, .2, 1) forwards; }
+  #opener .cat { opacity: 0; filter: blur(5px);
+    animation: op-step 620ms 560ms cubic-bezier(.25, .6, .3, 1) forwards; }
+  #opener .eyes { transform-box: fill-box; transform-origin: 50% 50%; transform: scaleY(0.05); opacity: 0;
+    animation: op-open 240ms 340ms ease-out forwards, op-blink 160ms 900ms ease-in-out; }
+  #opener .rim { opacity: 0; animation: op-fade 500ms 950ms ease-out forwards; }
+  #opener .word { margin: 0; font-size: 2.6rem; font-weight: 500; font-style: italic; line-height: 1; color: var(--ink);
+    letter-spacing: 0.02em; opacity: 0; transform: translateY(6px); animation: op-word 500ms 1000ms ease-out forwards; }
+  @keyframes op-halo { to { opacity: 1; } }
+  @keyframes op-bloom { to { opacity: 1; transform: translateY(-46px) scale(1); } }
+  @keyframes op-settle { from { opacity: 1; transform: translateY(-46px) scale(1); } to { opacity: 0.5; transform: translateY(0) scale(0.68, 0.11); } }
+  @keyframes op-step { to { opacity: 1; filter: blur(0); } }
+  @keyframes op-open { to { opacity: 1; transform: scaleY(1); } }
+  @keyframes op-blink { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.08); } }
+  @keyframes op-fade { to { opacity: 1; } }
+  @keyframes op-word { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { #opener { display: none !important; } }
   [hidden], .seg[hidden], .veil[hidden], .record[hidden] { display: none !important; }
 </style>
 </head>
 <body>
+<div id="opener" aria-hidden="true">
+  <svg viewBox="0 0 160 160">
+    <defs>
+      <radialGradient id="opHalo"><stop offset="0" style="stop-color:var(--halo)"/><stop offset="1" style="stop-color:var(--halo);stop-opacity:0"/></radialGradient>
+      <radialGradient id="opMist"><stop offset="0" style="stop-color:var(--mist)"/><stop offset="0.55" style="stop-color:var(--mist)"/><stop offset="1" style="stop-color:var(--mist);stop-opacity:0"/></radialGradient>
+    </defs>
+    <circle class="halo" cx="80" cy="84" r="78" fill="url(#opHalo)"/>
+    <ellipse class="mist" cx="80" cy="134" rx="74" ry="74" fill="url(#opMist)"/>
+    <g class="cat">
+      <g class="rim" fill="none" stroke="var(--brass)" stroke-width="3" stroke-linejoin="round" opacity="0.7">
+        <path d="M56 48 L53 18 L72 32 Z M104 48 L107 18 L88 32 Z"/>
+        <circle cx="80" cy="54" r="25"/>
+        <path d="M80 76 C61 76 52 98 54 114 C55 126 64 131 80 131 C96 131 105 126 106 114 C108 98 99 76 80 76 Z"/>
+        <path d="M103 122 C120 121 124 104 117 94 C114 89 116 84 121 83" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <g fill="var(--cat)">
+        <path d="M56 48 L53 18 L72 32 Z M104 48 L107 18 L88 32 Z"/>
+        <circle cx="80" cy="54" r="25"/>
+        <path d="M80 76 C61 76 52 98 54 114 C55 126 64 131 80 131 C96 131 105 126 106 114 C108 98 99 76 80 76 Z"/>
+        <ellipse cx="69" cy="131" rx="8" ry="5"/>
+        <ellipse cx="91" cy="131" rx="8" ry="5"/>
+      </g>
+      <path d="M103 122 C120 121 124 104 117 94 C114 89 116 84 121 83" fill="none" stroke="var(--cat)" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <g class="eyes">
+      <ellipse cx="70" cy="54" rx="6" ry="7" fill="var(--eye)"/>
+      <ellipse cx="90" cy="54" rx="6" ry="7" fill="var(--eye)"/>
+      <ellipse cx="70" cy="54" rx="1.4" ry="5.6" fill="var(--cat)"/>
+      <ellipse cx="90" cy="54" rx="1.4" ry="5.6" fill="var(--cat)"/>
+    </g>
+  </svg>
+  <p class="word">Familiars</p>
+</div>
+<script>
+// Opener: about 1.5 s, tap or any key skips. Skipped entirely for reduced motion.
+(function () {
+  var o = document.getElementById('opener'); if (!o) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { o.remove(); return; }
+  var gone = false;
+  function end(fast) {
+    if (gone) return; gone = true;
+    o.classList.add(fast ? 'skip' : 'out');
+    setTimeout(function () { o.remove(); }, fast ? 260 : 440);
+  }
+  o.addEventListener('pointerdown', function (e) { e.preventDefault(); end(true); });
+  o.addEventListener('touchend', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  window.addEventListener('keydown', function () { end(true); }, { once: true });
+  setTimeout(function () { end(false); }, 1550);
+})();
+</script>
 <main>
   <header>
     <h1>Familiars</h1>
